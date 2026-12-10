@@ -1,68 +1,47 @@
-
+import pandas as pd
 from db import get_engine
-from transform import transform_data
+from sqlalchemy import text
 
+engine = get_engine()
 
-def load_data():
-    #extract and transform the source data
-    data = transform_data()
+def load_data(cleaned_data: dict):
 
-    engine = get_engine()
+    if not isinstance(cleaned_data, dict):
+        raise TypeError("cleaned_data must be a dictionary")
 
-    try:
-        with engine.begin() as connection:
+    with engine.begin() as connection:
 
-            #create schemas if they do not exist
-            from sqlalchemy import text
+        connection.execute(
+            text("CREATE SCHEMA IF NOT EXISTS staging")
+        )
 
-            connection.execute(text(
-                "CREATE SCHEMA IF NOT EXISTS staging"
-            ))
-            connection.execute(text(
-                "CREATE SCHEMA IF NOT EXISTS analytics"
-            ))
+        for table_name, df in cleaned_data.items():
 
-            # Load each DataFrame into PostgreSQL
-            for table_name, df in data.items():
-
-                df.to_sql(
-                    name=table_name,
-                    con=connection,
-                    schema="staging",
-                    if_exists="replace",
-                    index=False,
-                    chunksize=2000,
-                    method="multi",
+            if not isinstance(df, pd.DataFrame):
+                raise TypeError(
+                    f"{table_name} must be a DataFrame"
                 )
 
-                print(
-                    f"Loaded staging.{table_name}: "
-                    f"{len(df)} rows"
-                )
+            if df.empty:
+                print(f"Skipping {table_name}: empty DataFrame")
+                continue
 
-            # Execute analytics SQL
-            with open(
-                "sql/analytics.sql",
-                "r",
-                encoding="utf-8"
-            ) as file:
-                sql_script = file.read()
+            df.to_sql(
+                name=table_name,
+                con=connection,
+                schema="staging",
+                if_exists="replace",
+                index=False,
+                chunksize=1000,
+                method="multi"
+            )
 
-            # Execute each SQL statement
-            statements = [
-                statement.strip()
-                for statement in sql_script.split(";")
-                if statement.strip()
-            ]
+            print(
+                f"Loaded {len(df)} rows into staging.{table_name}"
+            )
 
-            for statement in statements:
-                connection.execute(text(statement))
-
-        print("ETL pipeline completed successfully!")
-
-    finally:
-        engine.dispose()
+    print("Staging load completed successfully!")
 
 
-if __name__ == "__main__":
-    load_data()
+def close_connection():
+    engine.dispose()

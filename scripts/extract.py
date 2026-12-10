@@ -73,7 +73,3 @@ def extract_data():
         data[table_name] = df
 
     return data
-
-
-if __name__ == "__main__":
-    extract_data()

@@ -1,6 +1,5 @@
 
 import pandas as pd
-from extract import extract_data
 
 
 def clean_text(df):
@@ -24,9 +23,21 @@ def check_primary_key(df, table_name, key_columns):
         raise ValueError(f"{table_name}: duplicate primary key found")
 
 
-def check_foreign_key(child, parent, child_col, parent_col, relationship):
-    # check if foreign key values in child table exist in parent table
-    unmatched = ~child[child_col].isin(parent[parent_col])
+def check_foreign_key(
+    child, parent, child_col, parent_col, relationship
+):
+
+    missing = child[child_col].isna()
+
+    unmatched = (
+        ~child[child_col].isin(parent[parent_col])
+        & ~missing
+    )
+
+    if missing.any():
+        raise ValueError(
+            f"{relationship}: {missing.sum()} NULL foreign keys found"
+        )
 
     if unmatched.any():
         raise ValueError(
@@ -34,8 +45,7 @@ def check_foreign_key(child, parent, child_col, parent_col, relationship):
         )
 
 
-def transform_data():
-    data = extract_data()
+def transform_data(data):
 
     #clean text fields
     orders = clean_text(data["orders"])
@@ -128,15 +138,6 @@ def transform_data():
         "order_items -> products"
     )
 
-    #derived columns
-    orders["order_purchase_date"] = (
-        orders["order_purchase_timestamp"].dt.floor("D")
-    )
-
-    order_items["item_total"] = (
-        order_items["price"] + order_items["freight_value"]
-    )
-
     cleaned_data = {
         "orders": orders,
         "customers": customers,
@@ -147,7 +148,3 @@ def transform_data():
     print("Transformation and validation completed.")
 
     return cleaned_data
-
-
-if __name__ == "__main__":
-    transform_data()
