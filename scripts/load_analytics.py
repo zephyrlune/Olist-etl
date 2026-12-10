@@ -1,9 +1,7 @@
 from pathlib import Path
 
-from db import get_engine
 from sqlalchemy import text
 
-engine = get_engine()
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 SQL_DIR = PROJECT_DIR / "sql"
@@ -17,7 +15,7 @@ SQL_FILES = [
     "05_load_fact_tables.sql"
 ]
 
-def load_analytics():
+def load_analytics(engine):
 
     try:
         with engine.begin() as connection:
@@ -46,7 +44,4 @@ def load_analytics():
     except Exception as e:
         print(f"\nAnalytics ETL failed: {e}")
         raise
-
-def close_connection_analytics():
-    engine.dispose()
 

@@ -2,9 +2,7 @@ import pandas as pd
 from db import get_engine
 from sqlalchemy import text
 
-engine = get_engine()
-
-def load_data(cleaned_data: dict):
+def load_data(cleaned_data: dict, engine):
 
     if not isinstance(cleaned_data, dict):
         raise TypeError("cleaned_data must be a dictionary")
@@ -41,7 +39,3 @@ def load_data(cleaned_data: dict):
             )
 
     print("Staging load completed successfully!")
-
-
-def close_connection():
-    engine.dispose()
