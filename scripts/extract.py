@@ -22,6 +22,7 @@ REQUIRED_COLUMNS = {
     "customers": [
         "customer_id",
         "customer_unique_id",
+        "customer_zip_code_prefix",
         "customer_city",
         "customer_state",
     ],
@@ -29,12 +30,21 @@ REQUIRED_COLUMNS = {
         "order_id",
         "order_item_id",
         "product_id",
+        "seller_id",
+        "shipping_limit_date",
         "price",
         "freight_value",
     ],
     "products": [
         "product_id",
         "product_category_name",
+        "product_name_lenght",
+        "product_description_lenght",
+        "product_photos_qty",
+        "product_weight_g",
+        "product_length_cm",
+        "product_height_cm",
+        "product_width_cm",
     ],
 }
 

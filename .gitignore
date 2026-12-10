@@ -1,1 +1,27 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
 *.env
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local data
+/data/*
+
+# PostgreSQL and local tooling
+*.log
+/sql/analytics.sql
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

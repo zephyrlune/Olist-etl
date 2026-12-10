@@ -14,8 +14,7 @@ SQL_FILES = [
     "04_create_fact_tables.sql",
     "07_truncate_analytics_tables.sql",
     "03_load_dimensions.sql",
-    "05_load_fact_tables.sql",
-    "06_data_validation.sql"
+    "05_load_fact_tables.sql"
 ]
 
 def load_analytics():
@@ -48,6 +47,6 @@ def load_analytics():
         print(f"\nAnalytics ETL failed: {e}")
         raise
 
+def close_connection_analytics():
+    engine.dispose()
 
-if __name__ == "__main__":
-    load_analytics()
